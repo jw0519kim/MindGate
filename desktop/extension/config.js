@@ -4,17 +4,22 @@ export const RULES = {
   requiredSeconds: 60, // minimum 1 minute on the journal screen (focused tab only)
   requiredChars: 50,   // minimum 50 characters, whitespace excluded
   // After "Yes" the site stays open for exactly the time the user picks — there is no default.
-  minPassMinutes: 1,
-  maxPassMinutes: 179, // 2 h 59 min
+  minPassMinutes: 5,
+  maxPassMinutes: 60,  // 1 h
+  passStepMinutes: 5,  // 5-minute steps
 };
 
-/** A valid open time in whole minutes, or null (never falls back to a default). */
+/** The open times offered in the picker: 5, 10, … 60 */
+export const PASS_OPTIONS = [];
+for (let m = RULES.minPassMinutes; m <= RULES.maxPassMinutes; m += RULES.passStepMinutes) PASS_OPTIONS.push(m);
+
+/** A valid open time (one of PASS_OPTIONS), or null (never falls back to a default). */
 export function validPassMinutes(minutes) {
   const m = Number(minutes);
-  return Number.isInteger(m) && m >= RULES.minPassMinutes && m <= RULES.maxPassMinutes ? m : null;
+  return PASS_OPTIONS.includes(m) ? m : null;
 }
 
-/** 75 → "1 h 15 min", 5 → "5 min", 120 → "2 h" (same as iPhone formatMinutes). */
+/** 5 → "5 min", 60 → "1 h", 75 → "1 h 15 min" (same as iPhone formatMinutes). */
 export function formatMinutes(minutes) {
   const h = Math.floor(minutes / 60), m = minutes % 60;
   if (h === 0) return `${m} min`;

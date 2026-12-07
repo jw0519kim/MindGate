@@ -3,7 +3,7 @@
 // - Draft and elapsed time live in chrome.storage.local, so closing the tab, closing the
 //   browser or opening YouTube again just resumes the same session.
 
-import { RULES, TARGETS, appForUrl, meaningfulCharCount, validPassMinutes, formatMinutes } from "./config.js";
+import { RULES, PASS_OPTIONS, TARGETS, appForUrl, meaningfulCharCount, validPassMinutes, formatMinutes } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
 const send = (msg) => chrome.runtime.sendMessage(msg);
@@ -31,23 +31,18 @@ function decodeURIComponentSafe(s) {
 
 let session = null;
 
-// "Open for [h] [min]" — 1 min … 2 h 59 min, 1-minute steps. Nothing is preselected:
+// "Open for [time]" — 5 min … 1 h, 5-minute steps. Nothing is preselected:
 // the user must choose every time, and "Yes" stays disabled until a valid time is picked.
 function setupDuration() {
   const opt = (v, label) => Object.assign(document.createElement("option"), { value: v, textContent: label });
-  $("hours").append(opt("", "– h"));
   $("minutes").append(opt("", "– min"));
-  for (let h = 0; h <= Math.floor(RULES.maxPassMinutes / 60); h++) $("hours").append(opt(h, `${h} h`));
-  for (let m = 0; m < 60; m++) $("minutes").append(opt(m, `${m} min`));
-  $("hours").addEventListener("change", render);
+  for (const m of PASS_OPTIONS) $("minutes").append(opt(m, formatMinutes(m)));
   $("minutes").addEventListener("change", render);
 }
 
-/** Chosen minutes, or null while nothing (or 0 h 0 min) is picked. */
+/** Chosen minutes, or null while nothing is picked. */
 function openMinutes() {
-  const h = $("hours").value, m = $("minutes").value;
-  if (h === "" && m === "") return null;
-  return validPassMinutes(Number(h || 0) * 60 + Number(m || 0));
+  return validPassMinutes($("minutes").value);
 }
 
 async function persist() {
@@ -165,7 +160,7 @@ async function decide(decision) {
     showError(r?.reason === "conditions"
       ? "Not yet — 1 minute and 50 characters are both required."
       : r?.reason === "duration"
-        ? "Choose how long to open it (1 min – 2 h 59 min)."
+        ? "Choose how long to open it (5 min – 1 h)."
         : `Something went wrong (${r?.reason ?? "no reply"}).`);
     return;
   }

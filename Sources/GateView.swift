@@ -81,7 +81,7 @@ private struct DecisionCard: View {
             } else {
                 DurationPicker()
                 if store.openMinutes == nil {
-                    Text("Choose how long to open it (1 min – 2 h 59 min)")
+                    Text("Choose how long to open it (5 min – 1 h)")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -105,7 +105,7 @@ private struct DecisionCard: View {
     }
 }
 
-/// "Open for [h] [min]" — 1 min … 2 h 59 min, 1-minute steps. Each menu item writes straight to GateStore.
+/// "Open for [time]" — 5 min … 1 h, 5-minute steps. Each menu item writes straight to GateStore.
 private struct DurationPicker: View {
     @EnvironmentObject private var store: GateStore
 
@@ -113,18 +113,11 @@ private struct DurationPicker: View {
         HStack(spacing: 8) {
             Text("Open for").font(.subheadline)
             Menu {
-                ForEach(0...(Rules.maxPassMinutes / 60), id: \.self) { h in
-                    Button("\(h) h") { store.setOpenHours(h) }
+                ForEach(Rules.passOptions, id: \.self) { m in
+                    Button(formatMinutes(m)) { store.setOpenMinutes(m) }
                 }
             } label: {
-                MenuLabel(text: store.openHours.map { "\($0) h" } ?? "– h")
-            }
-            Menu {
-                ForEach(0..<60, id: \.self) { m in
-                    Button("\(m) min") { store.setOpenMins(m) }
-                }
-            } label: {
-                MenuLabel(text: store.openMins.map { "\($0) min" } ?? "– min")
+                MenuLabel(text: store.openMinutes.map(formatMinutes) ?? "– min")
             }
         }
     }

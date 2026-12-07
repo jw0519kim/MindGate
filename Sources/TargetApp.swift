@@ -45,15 +45,19 @@ enum Rules {
     static let requiredChars = 50        // minimum 50 characters (excluding whitespace)
     // After "Yes", the app stays open for exactly the time the user picks — there is no default.
     // Until then it can be left and reopened freely; once it's over, the next open is blocked.
-    static let minPassMinutes = 1        // 1 min
-    static let maxPassMinutes = 179      // 2 h 59 min
+    static let minPassMinutes = 5        // 5 min
+    static let maxPassMinutes = 60       // 1 h
+    static let passStepMinutes = 5       // 5-minute steps
+
+    /// The open times offered in the picker: 5, 10, … 60
+    static let passOptions = Array(stride(from: minPassMinutes, through: maxPassMinutes, by: passStepMinutes))
 
     static func clampPass(_ minutes: Int) -> Int {
         min(max(minutes, minPassMinutes), maxPassMinutes)
     }
 }
 
-/// 75 → "1 h 15 min", 5 → "5 min", 120 → "2 h"
+/// 5 → "5 min", 60 → "1 h", 75 → "1 h 15 min"
 func formatMinutes(_ minutes: Int) -> String {
     let h = minutes / 60, m = minutes % 60
     switch (h, m) {

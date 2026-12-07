@@ -4,7 +4,7 @@ iPhone 버전(`../Sources`)과 같은 규칙을 **Chrome / Edge 확장 프로그
 
 - `youtube.com`(또는 `instagram.com`)을 열면 페이지가 **뜨기 전에** MindGate 기록 화면으로 바뀝니다.
 - **[No]는 항상** 누를 수 있고, **[Yes]는 1분 경과 + 50자(공백 제외)** 이상일 때만 활성화됩니다.
-- `Yes`가 활성화되면 **Open for [시간] [분]** 으로 사이트를 열어둘 시간을 **1분 ~ 2시간 59분**(1분 단위) 고릅니다. 기본값이 없어서 매번 골라야 `Yes`가 눌립니다.
+- `Yes`가 활성화되면 **Open for [시간]** 으로 사이트를 열어둘 시간을 **5분 ~ 1시간**(5분 단위) 고릅니다. 기본값이 없어서 매번 골라야 `Yes`가 눌립니다.
   `Yes` → 원래 열려던 주소로 이동 + 그 시간만큼 통과권. `No` → MindGate 홈.
 - 통과권이 남아 있으면 탭·브라우저를 껐다 켜도 바로 열리고, **시간이 다 되면 보고 있던 탭도 즉시(최대 1분 이내)** 기록 화면으로 바뀌어 다시 1분 / 50자를 요구합니다.
 - 쓴 기록은 **다운로드 폴더 안 `Before Opening Apps` 폴더**에 `2026-11-28 14-05 YouTube.txt`로 저장됩니다
@@ -91,7 +91,7 @@ MindGate는 별도 프로그램이 아니라 **브라우저 안에서만** 동�
 | 파일 | 역할 |
 |---|---|
 | `extension/manifest.json` | 권한·호스트 정의 (MV3) |
-| `extension/config.js` | 규칙(60초/50자/사용 시간 1~179분), 대상 사이트 목록, 노트 제목·본문 형식 |
+| `extension/config.js` | 규칙(60초/50자/사용 시간 5~60분, 5분 단위), 대상 사이트 목록, 노트 제목·본문 형식 |
 | `extension/background.js` | 리디렉션 규칙, 통과권, SPA/캐시 이동 감시, 소리 차단, Yes/No 처리, .txt 저장 |
 | `extension/gate.html` · `gate.js` | 기록 화면 + "Do you really want to open the app?" 카드 |
 | `extension/home.html` · `home.js` | 홈 화면 (지난 기록·설정) |
@@ -104,8 +104,9 @@ MindGate는 별도 프로그램이 아니라 **브라우저 안에서만** 동�
 export const RULES = {
   requiredSeconds: 60, // 최소 기록 시간
   requiredChars: 50,   // 최소 글자 수(공백 제외)
-  minPassMinutes: 1,       // 'Yes' 시간 선택 최솟값
-  maxPassMinutes: 179,     // 최댓값 (2시간 59분), 기본값은 없음(매번 선택)
+  minPassMinutes: 5,       // 'Yes' 시간 선택 최솟값
+  maxPassMinutes: 60,      // 최댓값 (1시간), 기본값은 없음(매번 선택)
+  passStepMinutes: 5,      // 선택 단위(분)
 };
 ```
 

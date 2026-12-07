@@ -11,7 +11,7 @@ YouTube·Instagram·게임 아이콘을 누르면 MindGate가 대신 열리고,
 | **iPhone** | `Sources/` | SwiftUI 앱 + 단축어 자동화 | 아래 4~5장 |
 | **노트북(PC)** | `desktop/` | Chrome / Edge 확장 프로그램 | [9장](#9-노트북pc-버전--chrome--edge-확장-프로그램), 자세히는 [`desktop/README.md`](desktop/README.md) |
 
-두 버전 모두 규칙(1분 / 50자 / 직접 고르는 사용 시간 1분~2시간 59분), 화면 문구, 기록 형식이 같습니다.
+두 버전 모두 규칙(1분 / 50자 / 직접 고르는 사용 시간 5분~1시간, 5분 단위), 화면 문구, 기록 형식이 같습니다.
 
 ---
 
@@ -29,7 +29,7 @@ YouTube·Instagram·게임 아이콘을 누르면 MindGate가 대신 열리고,
 3. **강제 종료해도 복원** — 앱 스위처에서 밀어서 꺼도 세션이 저장돼 있어 다시 기록 화면으로 시작합니다.
 4. **화면에 출구가 없음** — 기록 화면에는 뒤로가기/닫기/다른 탭이 없고, 공백으로 50자를 채우는 꼼수도 막혀 있습니다.
 
-`Yes`가 활성화되면 카드에 **Open for [시간] [분]** 선택이 나타나 앱을 열어둘 시간을 **1분 ~ 2시간 59분, 1분 단위**로 고릅니다
+`Yes`가 활성화되면 카드에 **Open for [시간]** 선택이 나타나 앱을 열어둘 시간을 **5분 ~ 1시간, 5분 단위**로 고릅니다
 (**기본값 없음** — 매번 직접 골라야 `Yes`가 눌립니다). `Yes`를 누르면 **그 시간만큼**(알람에 맞춰 다음 정각 분까지) 통과권이 생기고, 그 외의 유예 시간은 없습니다.
 
 - **시간이 남아 있으면** 앱을 껐다 켜도, 다른 앱에 갔다 와도 MindGate 없이 바로 열립니다(`Check Pass` = 참).
@@ -72,7 +72,7 @@ MindGate: Open Journal → 1분 타이머 + 50자 작성
 | `Sources/PassExpiryNotifier.swift` | 통과권 만료 알림 예약, 알림을 누르면 기록 화면 열기 |
 | `Sources/JournalStore.swift` | 앱 내부 백업 기록(JSON, 파일 보호) |
 | `Sources/HomeView.swift` | 지난 기록, 참은 횟수, 단축어 이름·게임 URL 스킴 설정 |
-| `Sources/TargetApp.swift` | 대상 앱 목록·URL 스킴, 규칙 상수(60초/50자/사용 시간 1~179분) |
+| `Sources/TargetApp.swift` | 대상 앱 목록·URL 스킴, 규칙 상수(60초/50자/사용 시간 5~60분, 5분 단위) |
 | `project.yml` | XcodeGen 프로젝트 정의 |
 | `.github/workflows/build.yml` | Mac 없이 GitHub의 클라우드 Mac에서 서명 안 된 .ipa 빌드 |
 | `desktop/extension/` | 노트북용 Chrome/Edge 확장 프로그램 (9장) |
@@ -216,8 +216,9 @@ MindGate가 떠 있는 동안에도 계속 나옵니다.
 ```swift
 static let requiredSeconds = 60       // 최소 기록 시간
 static let requiredChars = 50         // 최소 글자 수(공백 제외)
-static let minPassMinutes = 1         // 'Yes' 시간 선택 최솟값
-static let maxPassMinutes = 179       // 최댓값 (2시간 59분), 기본값은 없음(매번 선택)
+static let minPassMinutes = 5         // 'Yes' 시간 선택 최솟값
+static let maxPassMinutes = 60        // 최댓값 (1시간), 기본값은 없음(매번 선택)
+static let passStepMinutes = 5        // 선택 단위(분)
 ```
 
 ## 9. 노트북(PC) 버전 — Chrome / Edge 확장 프로그램
@@ -230,7 +231,7 @@ iPhone의 "단축어 자동화" 역할을 **브라우저 확장 프로그램**�
 | iPhone | 노트북 |
 |---|---|
 | 단축어 자동화가 앱 열기를 가로챔 | 사이트 접속 요청 자체를 기록 화면으로 바꿈 (영상 내부 이동·뒤로가기도 감지) |
-| 고른 시간(1분~2시간 59분) 통과권, 사용 중 만료 시 알림 | 통과권이 있는 동안만 가로채기 해제, 만료되면 **열려 있던 탭도 즉시** 기록 화면으로 바뀜 |
+| 고른 시간(5분~1시간) 통과권, 사용 중 만료 시 알림 | 통과권이 있는 동안만 가로채기 해제, 만료되면 **열려 있던 탭도 즉시** 기록 화면으로 바뀜 |
 | 앱을 나가면 타이머 멈춤 | 탭이 앞에 있고 창이 선택된 상태일 때만 시간이 흐름 |
 | 강제 종료해도 이어서 작성 | 탭·브라우저를 닫아도 글과 경과 시간 유지 |
 | YouTube 소리 차단 | 기록 중 모든 YouTube/Instagram 탭의 영상 일시정지 |

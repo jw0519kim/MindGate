@@ -25,8 +25,8 @@ final class GateStore: ObservableObject {
     }
 
     /// How long the app stays open after "Yes" — chosen fresh every time, nothing preselected.
-    @Published private(set) var openHours: Int?
-    @Published private(set) var openMins: Int?
+    /// nil until one of Rules.passOptions is picked.
+    @Published private(set) var openMinutes: Int?
 
     private let defaults = UserDefaults.standard
 
@@ -50,17 +50,13 @@ final class GateStore: ObservableObject {
     var textSatisfied: Bool { charCount >= Rules.requiredChars }
     /// 1 min / 50 chars met → the time picker appears.
     var canOpen: Bool { timeSatisfied && textSatisfied }
-    /// The chosen open time, or nil while nothing (or 0 h 0 min) has been picked.
-    var openMinutes: Int? {
-        guard openHours != nil || openMins != nil else { return nil }
-        let total = (openHours ?? 0) * 60 + (openMins ?? 0)
-        return (Rules.minPassMinutes...Rules.maxPassMinutes).contains(total) ? total : nil
-    }
     /// "Yes" is enabled only when this is true. "No" is always enabled.
     var canConfirm: Bool { canOpen && openMinutes != nil }
 
-    func setOpenHours(_ h: Int) { openHours = h }
-    func setOpenMins(_ m: Int) { openMins = m }
+    func setOpenMinutes(_ m: Int) {
+        guard Rules.passOptions.contains(m) else { return }
+        openMinutes = m
+    }
     var remainingSeconds: Int { max(0, Rules.requiredSeconds - elapsed) }
 
     // MARK: - Session flow
@@ -178,8 +174,7 @@ final class GateStore: ObservableObject {
     }
 
     private func clearSession() {
-        openHours = nil
-        openMins = nil
+        openMinutes = nil
         target = nil
         elapsed = 0
         draft = ""
